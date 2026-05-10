@@ -1,0 +1,47 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  category: 'code' | 'humor' | 'research';
+  tags: string[];
+  summary?: string;
+  author: string;
+  date: Date;
+}
+const { href, title, category, tags, summary, author, date } = Astro.props;
+const catLabel = { code: '底层代码', humor: '幽默表现', research: '相关研究' }[category];
+---
+<a class={`card card--${category}`} href={href} data-category={category}>
+  <div class="card-head">
+    <span class="badge">{catLabel}</span>
+    <time datetime={date.toISOString()}>{date.toISOString().slice(0, 10)}</time>
+  </div>
+  <h3>{title}</h3>
+  {summary && <p class="summary">{summary}</p>}
+  <div class="card-foot">
+    <span class="author">@{author}</span>
+    <span class="tags">
+      {tags.slice(0, 3).map(t => <span class="tag">#{t}</span>)}
+    </span>
+  </div>
+</a>
+
+<style>
+  .card {
+    display: flex; flex-direction: column; gap: 10px;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .card:hover { transform: translateY(-2px); border-color: #3a3a44; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+  .badge { padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 11px; }
+  .card--code    .badge { background: color-mix(in srgb, var(--code) 20%, transparent); color: var(--code); }
+  .card--humor   .badge { background: color-mix(in srgb, var(--humor) 20%, transparent); color: var(--humor); }
+  .card--research .badge { background: color-mix(in srgb, var(--research) 20%, transparent); color: var(--research); }
+  h3 { margin: 0; font-size: 17px; line-height: 1.35; }
+  .summary { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: auto; font-size: 12px; color: var(--muted); }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { color: var(--muted); }
+</style>

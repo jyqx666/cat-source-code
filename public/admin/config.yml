@@ -1,0 +1,41 @@
+backend:
+  name: github
+  repo: jyqx666/project
+  branch: main
+  base_url: https://cat-cms-oauth.YOUR-WORKER.workers.dev
+  auth_endpoint: /auth
+
+publish_mode: editorial_workflow
+media_folder: "public/uploads"
+public_folder: "/uploads"
+locale: "zh_Hans"
+
+collections:
+  - name: "cards"
+    label: "猫卡片"
+    folder: "src/content/cards"
+    create: true
+    slug: "{{slug}}"
+    extension: "md"
+    format: "frontmatter"
+    fields:
+      - { label: "标题", name: "title", widget: "string" }
+      - label: "分类"
+        name: "category"
+        widget: "select"
+        options:
+          - { label: "底层代码", value: "code" }
+          - { label: "幽默表现", value: "humor" }
+          - { label: "相关研究", value: "research" }
+      - { label: "标签（用回车分隔）", name: "tags", widget: "list", default: [], required: false }
+      - { label: "一句话简介", name: "summary", widget: "string", required: false }
+      - { label: "署名", name: "author", widget: "string", default: "匿名铲屎官" }
+      - { label: "日期", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+      - label: "参考来源"
+        name: "sources"
+        widget: "list"
+        required: false
+        fields:
+          - { label: "标签", name: "label", widget: "string" }
+          - { label: "URL", name: "url", widget: "string" }
+      - { label: "正文（Markdown）", name: "body", widget: "markdown" }

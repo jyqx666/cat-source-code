@@ -1,0 +1,126 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+
+const cards = (await getCollection('cards')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const allTags = Array.from(new Set(cards.flatMap(c => c.data.tags))).sort();
+---
+<Base>
+  <section class="hero">
+    <h1>关于猫的<em>源代码</em></h1>
+    <p>把猫的离奇行为当作 bug 来读源码 —— 伪代码、研究文献、和不正经的注释一起放。</p>
+    <p class="hint">想加一张卡片？点右上角 <a href="/admin/">「贡献一张卡片」</a>，登录 GitHub 即可在网页里写。</p>
+  </section>
+
+  <div class="filters" role="tablist" aria-label="按分类筛选">
+    <button data-filter="all" class="active" type="button">全部 · {cards.length}</button>
+    <button data-filter="code" type="button">代码 · {cards.filter(c => c.data.category === 'code').length}</button>
+    <button data-filter="humor" type="button">幽默 · {cards.filter(c => c.data.category === 'humor').length}</button>
+    <button data-filter="research" type="button">研究 · {cards.filter(c => c.data.category === 'research').length}</button>
+  </div>
+
+  {allTags.length > 0 && (
+    <div class="tag-row">
+      <button class="tag-chip active" data-tag="" type="button">所有标签</button>
+      {allTags.map(t => <button class="tag-chip" data-tag={t} type="button">#{t}</button>)}
+    </div>
+  )}
+
+  <div class="grid">
+    {cards.map(c => (
+      <Card
+        href={`/cards/${c.id}/`}
+        title={c.data.title}
+        category={c.data.category}
+        tags={c.data.tags}
+        summary={c.data.summary}
+        author={c.data.author}
+        date={c.data.date}
+      />
+    ))}
+  </div>
+
+  {cards.length === 0 && (
+    <p class="empty">还没有卡片 · 来贡献第一张吧！</p>
+  )}
+</Base>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const initialCat = params.get('cat') || 'all';
+
+  const cards = document.querySelectorAll<HTMLElement>('.grid .card');
+  const catBtns = document.querySelectorAll<HTMLButtonElement>('.filters button');
+  const tagBtns = document.querySelectorAll<HTMLButtonElement>('.tag-chip');
+
+  let currentCat = initialCat;
+  let currentTag = '';
+
+  function apply() {
+    cards.forEach(card => {
+      const cat = card.dataset.category!;
+      const tags = (card.querySelectorAll('.tag') as NodeListOf<HTMLElement>);
+      const tagList = Array.from(tags).map(el => el.textContent!.replace(/^#/, ''));
+      const catOk = currentCat === 'all' || cat === currentCat;
+      const tagOk = !currentTag || tagList.includes(currentTag);
+      card.style.display = catOk && tagOk ? '' : 'none';
+    });
+  }
+
+  catBtns.forEach(btn => {
+    if (btn.dataset.filter === initialCat) {
+      catBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    btn.addEventListener('click', () => {
+      currentCat = btn.dataset.filter!;
+      catBtns.forEach(b => b.classList.toggle('active', b === btn));
+      apply();
+    });
+  });
+
+  tagBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentTag = btn.dataset.tag!;
+      tagBtns.forEach(b => b.classList.toggle('active', b === btn));
+      apply();
+    });
+  });
+
+  apply();
+</script>
+
+<style>
+  .hero { padding: 28px 0 8px; }
+  .hero h1 { font-size: 34px; margin: 0 0 10px; }
+  .hero h1 em { color: var(--accent); font-style: normal; }
+  .hero p { color: var(--muted); margin: 6px 0; max-width: 640px; }
+  .hero .hint { font-size: 13px; }
+  .hero .hint a { color: var(--accent); text-decoration: underline; }
+
+  .filters { display: flex; gap: 8px; margin: 24px 0 12px; flex-wrap: wrap; }
+  .filters button {
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .filters button.active { background: var(--fg); color: #000; border-color: var(--fg); }
+
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
+  .tag-chip {
+    background: transparent; color: var(--muted);
+    border: 1px dashed var(--border); border-radius: 6px;
+    padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer;
+  }
+  .tag-chip.active { color: var(--accent); border-color: var(--accent); border-style: solid; }
+
+  .grid {
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+  .empty { color: var(--muted); text-align: center; padding: 40px 0; }
+</style>
